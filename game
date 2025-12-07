@@ -1,0 +1,119 @@
+import random
+import time
+import os
+
+class DrivingGame:
+    def __init__(self):
+        self.car_position = 2  # 0 = left, 1 = center, 2 = right
+        self.road = ["   ", "   ", "   "]  # Three lanes
+        self.score = 0
+        self.speed = 0.5
+        self.game_over = False
+        self.obstacles = []
+        self.distance = 0
+        
+    def display_road(self):
+        # Clear screen
+        os.system('cls' if os.name == 'nt' else 'clear')
+        
+        print("=" * 30)
+        print("         DRIVING GAME")
+        print("=" * 30)
+        print(f"Score: {self.score} | Distance: {self.distance}m")
+        print("=" * 30)
+        
+        # Draw road with car and obstacles
+        for i in range(10):  # Road length
+            road_line = "|"
+            for lane in range(3):  # Three lanes
+                if i == 9 and lane == self.car_position:
+                    road_line += " C "  # Car position
+                elif any(obs[0] == i and obs[1] == lane for obs in self.obstacles):
+                    road_line += " X "  # Obstacle
+                else:
+                    road_line += "   "  # Empty road
+            road_line += "|"
+            print(road_line)
+        
+        print("=" * 30)
+        print("Controls: A - Left | D - Right | Q - Quit")
+        print("Avoid obstacles (X) and drive as far as you can!")
+        
+    def move_car(self, direction):
+        if direction == 'a' and self.car_position > 0:
+            self.car_position -= 1
+        elif direction == 'd' and self.car_position < 2:
+            self.car_position += 1
+        elif direction == 'q':
+            self.game_over = True
+            
+    def generate_obstacle(self):
+        # Randomly generate obstacles
+        if random.random() < 0.3:  # 30% chance to generate obstacle
+            lane = random.randint(0, 2)
+            self.obstacles.append([0, lane])  # Add at top of screen
+            
+    def move_obstacles(self):
+        # Move obstacles down the road
+        for obs in self.obstacles:
+            obs[0] += 1  # Move down
+            
+        # Remove obstacles that are off-screen
+        self.obstacles = [obs for obs in self.obstacles if obs[0] < 10]
+        
+    def check_collision(self):
+        # Check if car collides with any obstacle
+        for obs in self.obstacles:
+            if obs[0] == 9 and obs[1] == self.car_position:
+                return True
+        return False
+        
+    def update_score(self):
+        self.score += 1
+        self.distance += 10
+        # Increase difficulty as score increases
+        if self.score % 20 == 0:
+            self.speed = max(0.1, self.speed - 0.05)  # Speed up
+            
+    def run(self):
+        print("Welcome to the Driving Game!")
+        print("Use 'A' to move left, 'D' to move right, 'Q' to quit")
+        print("Press ENTER to start...")
+        input()
+        
+        while not self.game_over:
+            self.display_road()
+            
+            # Handle input
+            if not self.game_over:
+                try:
+                    user_input = input("Move (A/D/Q): ").lower()
+                    self.move_car(user_input)
+                except:
+                    pass  # Handle any input errors
+            
+            # Game logic
+            self.generate_obstacle()
+            self.move_obstacles()
+            
+            if self.check_collision():
+                self.game_over = True
+                break
+                
+            self.update_score()
+            time.sleep(self.speed)
+            
+        # Game over screen
+        os.system('cls' if os.name == 'nt' else 'clear')
+        print("=" * 30)
+        print("        GAME OVER!")
+        print("=" * 30)
+        print(f"Final Score: {self.score}")
+        print(f"Distance Traveled: {self.distance}m")
+        print("=" * 30)
+        print("Thanks for playing!")
+
+# Run the game
+if __name__ == "__main__":
+    game = DrivingGame()
+    game.run()
